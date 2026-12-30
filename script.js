@@ -1,0 +1,598 @@
+
+const activities = [
+  { name: "Lectures", weight: 25, color: "#9747ff" },
+  { name: "PYQs", weight: 30, color: "#16d5ee" },
+  { name: "DPPs", weight: 25, color: "#4ade80" },
+  { name: "Short Notes", weight: 5, color: "#fb923c" },
+  { name: "Revision", weight: 15, color: "#f472b6" }
+];
+
+const subjects = {
+  Physics: [
+    "Units and Dimensions", "Vectors", "Motion in a Straight Line",
+    "Motion in a Plane", "Laws of Motion", "Work, Energy and Power",
+    "Centre of Mass", "Rotational Motion", "Gravitation",
+    "Mechanical Properties of Solids", "Mechanical Properties of Fluids",
+    "Thermal Properties of Matter", "Thermodynamics", "Kinetic Theory of Gases",
+    "Oscillations", "Waves", "Electrostatics", "Capacitance",
+    "Current Electricity", "Moving Charges and Magnetism",
+    "Magnetism and Matter", "Electromagnetic Induction",
+    "Alternating Current", "Electromagnetic Waves", "Ray Optics",
+    "Wave Optics", "Dual Nature of Matter", "Atoms", "Nuclei",
+    "Semiconductor Electronics"
+  ],
+
+  Mathematics: [
+    "Sets", "Relations and Functions", "Trigonometric Functions",
+    "Complex Numbers", "Quadratic Equations", "Permutations and Combinations",
+    "Binomial Theorem", "Sequences and Series", "Straight Lines",
+    "Circles", "Conic Sections", "Limits and Continuity",
+    "Differentiability", "Applications of Derivatives",
+    "Indefinite Integration", "Definite Integration",
+    "Applications of Integrals", "Differential Equations",
+    "Matrices", "Determinants", "Vectors", "Three Dimensional Geometry",
+    "Probability", "Statistics", "Mathematical Reasoning"
+  ],
+
+  "Physical Chemistry": [
+    "Some Basic Concepts of Chemistry", "Atomic Structure",
+    "States of Matter", "Chemical Thermodynamics",
+    "Chemical Equilibrium", "Ionic Equilibrium",
+    "Redox Reactions", "Solutions", "Electrochemistry",
+    "Chemical Kinetics"
+  ],
+
+  "Organic Chemistry": [
+    "Purification and Characterisation",
+    "IUPAC Nomenclature",
+    "General Organic Chemistry",
+    "Isomerism",
+    "Hydrocarbons",
+    "Haloalkanes and Haloarenes",
+    "Alcohols, Phenols and Ethers",
+    "Aldehydes and Ketones",
+    "Carboxylic Acids",
+    "Amines",
+    "Biomolecules"
+  ],
+
+  "Inorganic Chemistry": [
+    "Periodic Table",
+    "Chemical Bonding",
+    "Coordination Compounds",
+    "d and f Block Elements",
+    "p Block Elements",
+    "Salt Analysis"
+  ]
+};
+
+let selectedSubject = "Physics";
+let selectedBranch = "Physical Chemistry";
+let timerInterval = null;
+let remainingSeconds = 15 * 60;
+let timerRunning = false;
+let activeRevisionChapter = null;
+
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem("jeeMasterProgress")) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+let progress = loadProgress();
+
+function saveProgress() {
+  localStorage.setItem("jeeMasterProgress", JSON.stringify(progress));
+}
+
+function chapterKey(subject, chapter) {
+  return subject + "||" + chapter;
+}
+
+function getChapterData(subject, chapter) {
+  const key = chapterKey(subject, chapter);
+
+  if (!progress[key]) {
+    progress[key] = [false, false, false, false, false];
+  }
+
+  return progress[key];
+}
+
+function chapterPercentage(subject, chapter) {
+  const checks = getChapterData(subject, chapter);
+
+  return checks.reduce((total, checked, index) => {
+    return total + (checked ? activities[index].weight : 0);
+  }, 0);
+}
+
+function subjectPercentage(subject) {
+  const chapters = subjects[subject];
+
+  if (!chapters || chapters.length === 0) return 0;
+
+  const total = chapters.reduce((sum, chapter) => {
+    return sum + chapterPercentage(subject, chapter);
+  }, 0);
+
+  return Math.round(total / chapters.length);
+}
+
+function getStatus(subject, chapter) {
+  const percentage = chapterPercentage(subject, chapter);
+
+  if (percentage === 100) return "Completed";
+  if (percentage > 0) return "In Progress";
+  return "Not Started";
+}
+
+/* PAGE NAVIGATION */
+
+function showIntroduction() {
+  document.getElementById("intro-page").classList.remove("hidden");
+  document.getElementById("main-content").classList.add("hidden");
+}
+
+function startJEE() {
+  document.getElementById("intro-page").classList.add("hidden");
+  document.getElementById("main-content").classList.remove("hidden");
+
+  showDashboard();
+}
+
+function hideDashboardPages() {
+  document.getElementById("dashboard-home").classList.add("hidden");
+  document.getElementById("revision-page").classList.add("hidden");
+  document.getElementById("subscription-page").classList.add("hidden");
+}
+
+function showDashboard() {
+  hideDashboardPages();
+  document.getElementById("dashboard-home").classList.remove("hidden");
+
+  renderSubjects();
+  renderProgressCharts();
+}
+
+function showRevision() {
+  hideDashboardPages();
+  document.getElementById("revision-page").classList.remove("hidden");
+
+  renderRevision();
+}
+
+function showSubscription() {
+  hideDashboardPages();
+  document.getElementById("subscription-page").classList.remove("hidden");
+}
+
+function subscribePro() {
+  alert("The ₹29/month payment system is not connected yet. This page is currently a preview.");
+}
+
+/* SUBJECTS */
+
+function renderSubjects() {
+  const container = document.getElementById("subject-container");
+  container.innerHTML = "";
+
+  const subjectNames = [
+    "Physics",
+    "Mathematics",
+    "Physical Chemistry",
+    "Organic Chemistry",
+    "Inorganic Chemistry"
+  ];
+
+  subjectNames.forEach(subject => {
+    const card = document.createElement("button");
+    card.className = "subject-btn" +
+      (selectedSubject === subject ? " active" : "");
+
+    card.innerHTML = `
+      <h3>${subject}</h3>
+      <p>${subjects[subject].length} chapters</p>
+      <p>Overall progress: ${subjectPercentage(subject)}%</p>
+    `;
+
+    card.onclick = () => openSubject(subject);
+    container.appendChild(card);
+  });
+}
+
+function openSubject(subject) {
+  selectedSubject = subject;
+
+  renderSubjects();
+
+  if (subject === "Physics" || subject === "Mathematics") {
+    renderChapterTable(subject);
+  } else {
+    renderChemistryBranches(subject);
+  }
+}
+
+/* CHEMISTRY BRANCHES */
+
+function renderChemistryBranches() {
+  const area = document.getElementById("chapter-area");
+
+  area.innerHTML = `
+    <h2>Chemistry branches</h2>
+    <div class="branch-buttons">
+      <button onclick="openChemistryBranch('Physical Chemistry')">Physical</button>
+      <button onclick="openChemistryBranch('Organic Chemistry')">Organic</button>
+      <button onclick="openChemistryBranch('Inorganic Chemistry')">Inorganic</button>
+    </div>
+    <div id="chemistry-chapters"></div>
+  `;
+
+  openChemistryBranch(selectedBranch);
+}
+
+function openChemistryBranch(branch) {
+  selectedBranch = branch;
+
+  const container = document.getElementById("chemistry-chapters");
+
+  if (!container) return;
+
+  document.querySelectorAll(".branch-buttons button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.textContent.toLowerCase().includes(branch.split(" ")[0].toLowerCase())
+    );
+  });
+
+  renderChapterTable(branch, "chemistry-chapters");
+}
+
+/* CHAPTER TABLE */
+
+function renderChapterTable(subject, targetId = "chapter-area") {
+  const container = document.getElementById(targetId);
+  if (!container) return;
+
+  let html = `
+    <h2>${subject} — Chapter Tracker</h2>
+    <p class="muted">Tick each activity when you complete it.</p>
+    <div class="table-wrap">
+    <table class="chapter-table">
+      <thead>
+        <tr>
+          <th>Chapter</th>
+          <th>Lectures<br>25%</th>
+          <th>PYQs<br>30%</th>
+          <th>DPPs<br>25%</th>
+          <th>Short Notes<br>5%</th>
+          <th>Revision<br>15%</th>
+          <th>Progress</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+  `;
+
+  subjects[subject].forEach((chapter, chapterIndex) => {
+    const checks = getChapterData(subject, chapter);
+    const percentage = chapterPercentage(subject, chapter);
+    const status = getStatus(subject, chapter);
+
+    html += `
+      <tr>
+        <td>${chapterIndex + 1}. ${chapter}</td>
+        ${checks.map((checked, activityIndex) => `
+          <td>
+            <input
+              type="checkbox"
+              ${checked ? "checked" : ""}
+              onchange="updateTask('${subject}', '${chapter}', ${activityIndex}, this.checked)"
+            >
+          </td>
+        `).join("")}
+        <td class="progress-text">${percentage}%</td>
+        <td class="status ${status === "Completed" ? "done" : status === "In Progress" ? "progress" : ""}">
+          ${status}
+        </td>
+      </tr>
+    `;
+  });
+
+  html += `
+      </tbody>
+    </table>
+    </div>
+  `;
+
+  container.innerHTML = html;
+}
+
+function updateTask(subject, chapter, activityIndex, checked) {
+  const checks = getChapterData(subject, chapter);
+  checks[activityIndex] = checked;
+
+  saveProgress();
+
+  if (subject === "Physics" || subject === "Mathematics") {
+    renderChapterTable(subject);
+  } else {
+    renderChapterTable(subject, "chemistry-chapters");
+  }
+
+  renderSubjects();
+  renderProgressCharts();
+  renderRevision();
+}
+
+/* PROGRESS CHARTS */
+
+function getActivityPercentage(subject, activityIndex) {
+  const chapters = subjects[subject];
+
+  if (!chapters.length) return 0;
+
+  let completed = 0;
+
+  chapters.forEach(chapter => {
+    if (getChapterData(subject, chapter)[activityIndex]) {
+      completed++;
+    }
+  });
+
+  return Math.round((completed / chapters.length) * 100);
+}
+
+function renderProgressCharts() {
+  const container = document.getElementById("progress-charts");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  Object.keys(subjects).forEach(subject => {
+    const overall = subjectPercentage(subject);
+
+    let gradientParts = [];
+    let currentPosition = 0;
+
+    activities.forEach((activity, index) => {
+      const percentage = getActivityPercentage(subject, index);
+      const nextPosition = currentPosition + percentage / 5;
+
+      gradientParts.push(
+        `${activity.color} ${currentPosition}% ${nextPosition}%`
+      );
+
+      currentPosition = nextPosition;
+    });
+
+    if (currentPosition < 100) {
+      gradientParts.push(`#29334b ${currentPosition}% 100%`);
+    }
+
+    const card = document.createElement("div");
+    card.className = "chart-card";
+
+    card.innerHTML = `
+      <h3>${subject}</h3>
+      <div class="donut"
+        style="background: conic-gradient(${gradientParts.join(",")})">
+        <span>${overall}%</span>
+      </div>
+      <div class="chart-legend">
+        ${activities.map((activity, index) => `
+          <div>
+            <span class="legend-dot" style="background:${activity.color}"></span>
+            ${activity.name}: ${getActivityPercentage(subject, index)}%
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    container.appendChild(card);
+  });
+}
+
+/* PRO REVISION */
+
+function getEligibleChapters() {
+  const eligible = [];
+
+  Object.keys(subjects).forEach(subject => {
+    subjects[subject].forEach(chapter => {
+      if (chapterPercentage(subject, chapter) >= 80) {
+        eligible.push({ subject, chapter });
+      }
+    });
+  });
+
+  return eligible;
+}
+
+function getRevisionHistory() {
+  try {
+    return JSON.parse(localStorage.getItem("jeeRevisionHistory")) || [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function saveRevisionHistory(subject, chapter) {
+  const history = getRevisionHistory();
+
+  history.unshift({
+    subject,
+    chapter,
+    date: new Date().toLocaleString()
+  });
+
+  localStorage.setItem("jeeRevisionHistory", JSON.stringify(history));
+}
+
+function renderRevision() {
+  const list = document.getElementById("revision-list");
+  const historyContainer = document.getElementById("revision-history");
+
+  if (!list || !historyContainer) return;
+
+  const eligible = getEligibleChapters();
+
+  list.innerHTML = `
+    <h2>Eligible chapters</h2>
+    <p class="muted">Complete at least 80% of a chapter to make it eligible.</p>
+    ${
+      eligible.length
+        ? eligible.map((item, index) => `
+          <div class="revision-item">
+            <div>
+              <strong>${item.chapter}</strong>
+              <p class="muted">${item.subject} · ${chapterPercentage(item.subject, item.chapter)}%</p>
+            </div>
+            <button onclick="startRevision(${index})">Revise · 15 min</button>
+          </div>
+        `).join("")
+        : `<p class="muted">No eligible chapters yet. Keep updating your chapter tracker.</p>`
+    }
+  `;
+
+  const history = getRevisionHistory();
+
+  historyContainer.innerHTML = `
+    <h2>Revision history</h2>
+    ${
+      history.length
+        ? history.slice(0, 15).map(item => `
+          <div class="revision-item">
+            <div>
+              <strong>${item.chapter}</strong>
+              <p class="muted">${item.subject}</p>
+            </div>
+            <span class="muted">${item.date}</span>
+          </div>
+        `).join("")
+        : `<p class="muted">Your completed revision sessions will appear here.</p>`
+    }
+  `;
+}
+
+/* REVISION TIMER */
+
+function startRevision(index) {
+  const eligible = getEligibleChapters();
+  const selected = eligible[index];
+
+  if (!selected) return;
+
+  stopTimer();
+
+  activeRevisionChapter = selected;
+  remainingSeconds = 15 * 60;
+  timerRunning = false;
+
+  renderTimer();
+
+  document.getElementById("revision-timer").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function renderTimer() {
+  const container = document.getElementById("revision-timer");
+  if (!container) return;
+
+  const minutes = Math.floor(remainingSeconds / 60);
+  const seconds = remainingSeconds % 60;
+
+  const timeText =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0");
+
+  container.innerHTML = `
+    <h2>Revision timer</h2>
+    <p class="muted">
+      ${activeRevisionChapter
+        ? activeRevisionChapter.chapter + " · " + activeRevisionChapter.subject
+        : "Select an eligible chapter above to begin."}
+    </p>
+    <div class="timer">${timeText}</div>
+    <div class="timer-controls">
+      <button onclick="toggleTimer()">${timerRunning ? "Pause" : "Start"}</button>
+      <button onclick="resetTimer()">Reset</button>
+      <button onclick="stopTimer()">Stop</button>
+    </div>
+  `;
+}
+
+function toggleTimer() {
+  if (!activeRevisionChapter) {
+    alert("First select a chapter from the eligible chapters list.");
+    return;
+  }
+
+  if (timerRunning) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRunning = false;
+    renderTimer();
+    return;
+  }
+
+  timerRunning = true;
+  renderTimer();
+
+  timerInterval = setInterval(() => {
+    remainingSeconds--;
+
+    if (remainingSeconds <= 0) {
+      remainingSeconds = 0;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerRunning = false;
+
+      saveRevisionHistory(
+        activeRevisionChapter.subject,
+        activeRevisionChapter.chapter
+      );
+
+      renderTimer();
+      renderRevision();
+
+      alert("15-minute revision session completed!");
+      return;
+    }
+
+    renderTimer();
+  }, 1000);
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerRunning = false;
+}
+
+function resetTimer() {
+  stopTimer();
+  remainingSeconds = 15 * 60;
+  renderTimer();
+}
+
+/* STARTUP */
+
+function initialiseJEE() {
+  renderSubjects();
+  renderProgressCharts();
+  renderRevision();
+  renderTimer();
+
+  showIntroduction();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initialiseJEE);
+} else {
+  initialiseJEE();
+}

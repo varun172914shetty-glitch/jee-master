@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JEE MASTER</title>
+
+  <!-- Connect CSS -->
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+  <!-- INTRODUCTION PAGE -->
+  <div id="intro-page">
+
+    <header class="top-header">
+      <div class="logo">JEE MASTER<span>.</span></div>
+      <div class="creator">Created by VARUNSHEETY R</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">YOUR JEE PREPARATION COMPANION</p>
+
+        <h1>
+          Prepare Smarter.<br>
+          <span>Perform Better.</span>
+        </h1>
+
+        <p class="hero-description">
+          Know your preparation status, track every chapter,
+          and make your JEE preparation more organised.
+        </p>
+
+        <button class="primary-btn" onclick="startJEE()">
+          Get Started
+        </button>
+      </div>
+
+      <div class="hero-card">
+        <div class="orb">JEE</div>
+        <h3>Your preparation. Your progress.</h3>
+        <p>One chapter at a time.</p>
+      </div>
+    </section>
+
+    <section class="intro-section">
+      <h2>Why JEE MASTER?</h2>
+      <p>
+        Many students begin studying without knowing what they
+        have completed or what they need to do next. JEE MASTER
+        helps you understand your present preparation status
+        before planning your next step.
+      </p>
+    </section>
+
+    <section class="intro-section">
+      <div class="quote-box">
+        “Before deciding how far you must go,
+        you should know where you stand.”
+      </div>
+    </section>
+
+    <section class="intro-section">
+      <h2>What You Can Do</h2>
+
+      <div class="feature-grid">
+
+        <div class="feature-card">
+          <h3>Chapter Tracker</h3>
+          <p>Track lectures, PYQs, DPPs, short notes and revision.</p>
+        </div>
+
+        <div class="feature-card">
+          <h3>Progress Charts</h3>
+          <p>Understand your subject-wise preparation progress.</p>
+        </div>
+
+        <div class="feature-card">
+          <h3>Revision Mode</h3>
+          <p>Revise chapters after reaching the required progress.</p>
+        </div>
+
+        <div class="feature-card">
+          <h3>Study Overview</h3>
+          <p>Know what is completed and what remains.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="intro-footer">
+      <p>JEE MASTER · Created by VARUNSHEETY R</p>
+      <p>Those who distract less will win.</p>
+    </footer>
+
+  </div>
+
+
+  <!-- MAIN DASHBOARD -->
+  <div id="main-content" class="hidden">
+
+    <header class="dashboard-header">
+      <div>
+        <div class="logo">JEE MASTER<span>.</span></div>
+        <p>Your preparation dashboard</p>
+      </div>
+
+      <button class="small-btn" onclick="showIntroduction()">
+        Home
+      </button>
+    </header>
+
+    <nav class="main-nav">
+      <button onclick="showDashboard()">Dashboard</button>
+      <button onclick="showRevision()">Pro Revision</button>
+      <button onclick="showSubscription()">
+        Upgrade to Pro · ₹29
+      </button>
+    </nav>
+
+    <main>
+
+      <!-- DASHBOARD HOME -->
+      <section id="dashboard-home">
+
+        <div class="welcome-panel">
+          <p class="eyebrow">WELCOME TO YOUR DASHBOARD</p>
+          <h1>Track your preparation.</h1>
+          <p>
+            Select a subject and update your chapter activities regularly.
+          </p>
+        </div>
+
+        <section class="content-section">
+          <h2>Choose Your Subject</h2>
+          <div id="subject-container" class="subject-grid"></div>
+        </section>
+
+        <section class="content-section">
+          <div id="chapter-area"></div>
+        </section>
+
+        <section class="content-section">
+          <h2>Subject-wise Progress</h2>
+          <p class="muted">
+            Progress is calculated using your activity weights.
+          </p>
+          <div id="progress-charts" class="chart-grid"></div>
+        </section>
+
+      </section>
+
+
+      <!-- PRO REVISION PAGE -->
+      <section id="revision-page" class="hidden">
+
+        <div class="welcome-panel">
+          <p class="eyebrow">PRO REVISION</p>
+          <h1>Revise with focus.</h1>
+          <p>
+            Chapters with at least 80% weighted progress
+            appear here.
+          </p>
+        </div>
+
+        <div id="revision-list" class="panel"></div>
+
+        <div id="revision-timer" class="panel"></div>
+
+        <div id="revision-history" class="panel"></div>
+
+      </section>
+
+
+      <!-- SUBSCRIPTION PAGE -->
+      <section id="subscription-page" class="hidden">
+
+        <div class="subscription-card">
+          <p class="eyebrow">JEE MASTER PRO</p>
+
+          <h1>Upgrade Your Revision.</h1>
+
+          <div class="price">
+            ₹29 <span>/ month</span>
+          </div>
+
+          <p>Pro Revision access for focused chapter revision.</p>
+
+          <ul>
+            <li>Chapter-based revision eligibility</li>
+            <li>15-minute revision timer</li>
+            <li>Revision history</li>
+          </ul>
+
+          <button class="primary-btn" onclick="subscribePro()">
+            Get Pro
+          </button>
+
+          <p class="muted">
+            Payment is not connected yet.
+            This is a preview of the subscription page.
+          </p>
+        </div>
+
+      </section>
+
+    </main>
+
+    <footer class="dashboard-footer">
+      JEE MASTER · Those who distract less will win.
+    </footer>
+
+  </div>
+
+
+  <!-- Connect JavaScript -->
+  <script src="./script.js"></script>
+
+</body>
+</html>

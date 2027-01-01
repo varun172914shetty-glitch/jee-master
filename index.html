@@ -7,7 +7,7 @@
 
   <title>JEE MASTER | Student Preparation Tracker</title>
 
-  <meta name="description" content="JEE MASTER helps students track their JEE preparation, monitor chapter progress and organise revision.">
+  <meta name="description" content="JEE MASTER helps students track JEE preparation, monitor chapter progress and organise revision.">
 
   <link rel="stylesheet" href="./style.css">
 </head>
@@ -19,7 +19,7 @@
 
     <header class="top-header">
       <div class="logo">
-        <img src="./jee-master-logo.png" alt="JEE MASTER Logo">
+        <img src="./jee-master-logo.png.png" alt="JEE MASTER Logo">
         <span>JEE MASTER</span>
       </div>
 
@@ -51,7 +51,7 @@
       <div class="hero-card">
 
         <img
-          src="./jee-master-logo.png"
+          src="./jee-master-logo.png.png"
           alt="Brain and study plan"
           class="hero-logo-image"
         >
@@ -64,7 +64,6 @@
     </section>
 
     <section class="intro-section">
-
       <h2>Why JEE MASTER?</h2>
 
       <p>
@@ -73,16 +72,13 @@
         helps you understand your present preparation status
         before planning your next step.
       </p>
-
     </section>
 
     <section class="intro-section">
-
       <div class="quote-box">
         “Before deciding how far you must go,
         you should know where you stand.”
       </div>
-
     </section>
 
     <section class="intro-section">
@@ -102,8 +98,8 @@
         </div>
 
         <div class="feature-card">
-          <h3>Revision Mode</h3>
-          <p>Revise chapters after reaching the required progress.</p>
+          <h3>Pro Revision</h3>
+          <p>Unlock focused chapter revision with Pro Membership.</p>
         </div>
 
         <div class="feature-card">
@@ -112,7 +108,6 @@
         </div>
 
       </div>
-
     </section>
 
     <footer class="intro-footer">
@@ -131,7 +126,7 @@
       <div>
 
         <div class="logo">
-          <img src="./jee-master-logo.png" alt="JEE MASTER Logo">
+          <img src="./jee-master-logo.png.png" alt="JEE MASTER Logo">
           <span>JEE MASTER</span>
         </div>
 
@@ -153,12 +148,17 @@
         Dashboard
       </button>
 
-      <button onclick="showRevision()">
+      <!-- Hidden until Pro membership is activated -->
+      <button
+        id="pro-revision-nav"
+        class="hidden"
+        onclick="showRevision()"
+      >
         Pro Revision
       </button>
 
       <button onclick="showSubscription()">
-        Pro Membership
+        Upgrade to Pro · ₹29
       </button>
 
     </nav>
@@ -181,7 +181,6 @@
 
         </div>
 
-
         <section class="content-section">
 
           <h2>Choose Your Subject</h2>
@@ -190,13 +189,11 @@
 
         </section>
 
-
         <section class="content-section">
 
           <div id="chapter-area"></div>
 
         </section>
-
 
         <section class="content-section">
 
@@ -218,7 +215,7 @@
 
         <div class="welcome-panel">
 
-          <p class="eyebrow">PRO REVISION</p>
+          <p class="eyebrow">JEE MASTER PRO</p>
 
           <h1>Revise with focus.</h1>
 
@@ -238,36 +235,36 @@
       </section>
 
 
-      <!-- SUBSCRIPTION PAGE -->
+      <!-- PRO MEMBERSHIP PAGE -->
       <section id="subscription-page" class="hidden">
 
         <div class="subscription-card">
 
           <p class="eyebrow">JEE MASTER PRO</p>
 
-          <h1>Upgrade Your Revision.</h1>
+          <h1>Unlock Pro Revision.</h1>
 
           <div class="price">
             ₹29 <span>/ month</span>
           </div>
 
           <p>
-            Pro Revision access for focused chapter revision.
+            Upgrade your preparation with focused chapter revision.
           </p>
 
           <ul>
+            <li>Access to Pro Revision</li>
             <li>Chapter-based revision eligibility</li>
             <li>15-minute revision timer</li>
             <li>Revision history</li>
           </ul>
 
           <button class="primary-btn" onclick="subscribePro()">
-            Get Pro
+            Get Pro · ₹29
           </button>
 
           <p class="muted">
-            Payment is not connected yet.
-            This is a preview of the subscription page.
+            Payment integration is not connected yet.
           </p>
 
         </div>
@@ -276,7 +273,6 @@
 
     </main>
 
-
     <footer class="dashboard-footer">
       JEE MASTER · Those who distract less will win.
     </footer>
@@ -284,11 +280,8 @@
   </div>
 
 
-  <!-- CONNECT JAVASCRIPT -->
+  <!-- JAVASCRIPT -->
   <script src="./script.js"></script>
 
 </body>
 </html>
-
-
-  

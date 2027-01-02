@@ -400,7 +400,6 @@ let activeRevisionChapter = null;
 /* =====================================
    STORAGE
 ===================================== */
-
 function loadProgress() {
   try {
     return JSON.parse(
@@ -408,7 +407,7 @@ function loadProgress() {
     ) || {};
   } catch (error) {
     return {};
-       }
+  }
 }
 
 let progress = loadProgress();
@@ -438,13 +437,13 @@ function getChapterData(subject, chapter) {
 ===================================== */
 
 /*
-  Membership is NOT activated by clicking Get Pro.
-  A verified payment system must activate membership
-  securely on the server in a future integration.
+  TEMPORARY FREE ACCESS
+  All signed-in students can use Pro Revision during the
+  initial testing period. Payment integration can be added later.
 */
 
 function isProMember() {
-  return localStorage.getItem("jeeMasterProActive") === "true";
+  return true;
 }
 
 function updateProNavigation() {
@@ -532,14 +531,6 @@ function showDashboard() {
 }
 
 function showRevision() {
-
-  // MEMBERSHIP CHECK
-  if (!isProMember()) {
-    alert("Pro Revision is available with JEE MASTER Pro Membership.");
-    showSubscription();
-    return;
-  }
-
   hideDashboardPages();
 
   document.getElementById("revision-page").classList.remove("hidden");
@@ -549,9 +540,8 @@ function showRevision() {
 }
 
 function showSubscription() {
-  hideDashboardPages();
-
-  document.getElementById("subscription-page").classList.remove("hidden");
+  // Payments are not enabled yet. Keep all features free for now.
+  showRevision();
 }
 
 
@@ -560,19 +550,8 @@ function showSubscription() {
 ===================================== */
 
 function subscribePro() {
-
-  if (isProMember()) {
-    alert("You already have Pro Membership!");
-    showRevision();
-    return;
-  }
-
-  alert(
-    "JEE MASTER Pro Membership\n\n" +
-    "Price: ₹29/month\n\n" +
-    "Payment integration is not connected yet. " +
-    "No payment has been made and Pro access has not been activated."
-  );
+  alert("JEE MASTER is currently free during the initial testing period. Enjoy all features!");
+  showRevision();
 }
 
 
@@ -780,7 +759,7 @@ function updateTask(subject, chapter, activityIndex, checked) {
   renderSubjects();
   renderProgressCharts();
 
-  // Update revision eligibility if the member has access.
+  // Update revision eligibility.
   if (isProMember()) {
     renderRevision();
   }
@@ -817,11 +796,11 @@ function renderProgressCharts() {
   const container = document.getElementById("progress-charts");
 
   if (!container) return;
-     container.innerHTML = "";
+
+  container.innerHTML = "";
 
   Object.keys(subjects).forEach(subject => {
-
-    const overall = subjectPercentage(subject);
+         const overall = subjectPercentage(subject);
 
     let gradientParts = [];
     let currentPosition = 0;
@@ -943,9 +922,6 @@ function saveRevisionHistory(subject, chapter) {
 
 function renderRevision() {
 
-  // Do not display revision content to free members.
-  if (!isProMember()) return;
-
   const list = document.getElementById("revision-list");
   const historyContainer = document.getElementById("revision-history");
 
@@ -1031,11 +1007,6 @@ function renderRevision() {
 
 function startRevision(index) {
 
-  if (!isProMember()) {
-    showSubscription();
-    return;
-  }
-
   const eligible = getEligibleChapters();
 
   const selected = eligible[index];
@@ -1111,11 +1082,6 @@ function renderTimer() {
 }
 
 function toggleTimer() {
-
-  if (!isProMember()) {
-    showSubscription();
-    return;
-  }
 
   if (!activeRevisionChapter) {
 

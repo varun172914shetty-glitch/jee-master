@@ -1,3 +1,171 @@
+/* =====================================
+   SUPABASE AUTHENTICATION + CLOUD SYNC
+===================================== */
+
+const SUPABASE_URL = "https://thgcmvbgettvdumqovic.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rhJRwhR2HW0lxAfFAawiYg_j9qlg6-b";
+
+let supabaseClient = null;
+let currentStudent = null;
+let authMode = "login";
+let cloudSaveTimer = null;
+let cloudLoadComplete = false;
+
+function setAuthMessage(message, isError = false) {
+  const el = document.getElementById("auth-message");
+  if (el) {
+    el.textContent = message;
+    el.style.color = isError ? "#fb7185" : "#16d5ee";
+  }
+}
+
+function showAuth() {
+  document.getElementById("intro-page").classList.add("hidden");
+  document.getElementById("main-content").classList.add("hidden");
+  document.getElementById("auth-page").classList.remove("hidden");
+  setAuthMessage("");
+}
+
+function toggleAuthMode() {
+  authMode = authMode === "login" ? "signup" : "login";
+  const signup = authMode === "signup";
+  document.getElementById("auth-title").textContent = signup ? "Create Student Account" : "Student Login";
+  document.getElementById("auth-description").textContent = signup ? "Register with your email and create a password." : "Log in to access your preparation progress.";
+  document.getElementById("auth-submit").textContent = signup ? "Create Account" : "Log In";
+  document.getElementById("auth-switch").textContent = signup ? "Already registered? Log in" : "New student? Create an account";
+  document.getElementById("auth-password").autocomplete = signup ? "new-password" : "current-password";
+  setAuthMessage("");
+}
+
+async function handleAuthSubmit(event) {
+  event.preventDefault();
+  if (!supabaseClient) {
+    setAuthMessage("Connection is not ready. Refresh the page and try again.", true);
+    return;
+  }
+  const email = document.getElementById("auth-email").value.trim();
+  const password = document.getElementById("auth-password").value;
+  const submit = document.getElementById("auth-submit");
+  submit.disabled = true;
+  submit.textContent = "Please wait...";
+  setAuthMessage("");
+  try {
+    if (authMode === "signup") {
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin }
+      });
+      if (error) throw error;
+      if (data.session) {
+        await onStudentReady(data.user);
+      } else {
+        setAuthMessage("Account created. Check your email and confirm your address, then return here to log in.");
+        authMode = "login";
+        document.getElementById("auth-title").textContent = "Student Login";
+        document.getElementById("auth-submit").textContent = "Log In";
+        document.getElementById("auth-switch").textContent = "New student? Create an account";
+      }
+    } else {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await onStudentReady(data.user);
+    }
+  } catch (error) {
+    setAuthMessage(error.message || "Authentication failed. Please try again.", true);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = authMode === "signup" ? "Create Account" : "Log In";
+  }
+}
+
+async function onStudentReady(user) {
+  currentStudent = user;
+  cloudLoadComplete = false;
+  const emailLabel = document.getElementById("signed-in-email");
+  if (emailLabel) emailLabel.textContent = user.email || "Signed in";
+
+  const { data, error } = await supabaseClient
+    .from("student_progress")
+    .select("progress")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+
+  if (data && data.progress && typeof data.progress === "object") {
+    progress = data.progress;
+    localStorage.setItem("jeeMasterProgress", JSON.stringify(progress));
+  } else {
+    // Do not silently upload browser data: a shared device may contain another student's work.
+    const hasLocalProgress = Object.keys(progress || {}).length > 0;
+    if (hasLocalProgress && window.confirm("This account has no cloud progress yet. Do you want to copy the progress currently saved in this browser into this student account? Choose Cancel to start with an empty account.")) {
+      await saveProgressToCloud();
+    } else {
+      progress = {};
+      localStorage.setItem("jeeMasterProgress", "{}");
+    }
+  }
+  cloudLoadComplete = true;
+  document.getElementById("auth-page").classList.add("hidden");
+  document.getElementById("intro-page").classList.add("hidden");
+  document.getElementById("main-content").classList.remove("hidden");
+  updateProNavigation();
+  showDashboard();
+}
+
+async function saveProgressToCloud() {
+  if (!supabaseClient || !currentStudent || !cloudLoadComplete) return;
+  const { error } = await supabaseClient.from("student_progress").upsert({
+    user_id: currentStudent.id,
+    progress,
+    updated_at: new Date().toISOString()
+  }, { onConflict: "user_id" });
+  if (error) console.error("Cloud progress save failed:", error.message);
+}
+
+function scheduleCloudSave() {
+  if (!currentStudent || !cloudLoadComplete) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer = setTimeout(saveProgressToCloud, 700);
+}
+
+async function logoutStudent() {
+  if (!supabaseClient) return;
+  const { error } = await supabaseClient.auth.signOut();
+  if (error) {
+    alert("Could not log out: " + error.message);
+    return;
+  }
+  currentStudent = null;
+  cloudLoadComplete = false;
+  progress = {};
+  stopTimer();
+  document.getElementById("main-content").classList.add("hidden");
+  document.getElementById("intro-page").classList.remove("hidden");
+  document.getElementById("signed-in-email").textContent = "";
+}
+
+async function initialiseSupabase() {
+  if (!window.supabase || !window.supabase.createClient) {
+    setAuthMessage("Supabase library did not load. Check your internet connection and refresh.", true);
+    return;
+  }
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  document.getElementById("auth-form").addEventListener("submit", handleAuthSubmit);
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) console.error(error);
+  if (session && session.user) {
+    await onStudentReady(session.user);
+  }
+  supabaseClient.auth.onAuthStateChange((event, sessionData) => {
+    if (event === "SIGNED_OUT") {
+      currentStudent = null;
+      cloudLoadComplete = false;
+    }
+  });
+}
+
 
 /* =====================================
    JEE MASTER - MAIN JAVASCRIPT
@@ -105,10 +273,8 @@ function loadProgress() {
 let progress = loadProgress();
 
 function saveProgress() {
-  localStorage.setItem(
-    "jeeMasterProgress",
-    JSON.stringify(progress)
-  );
+  localStorage.setItem("jeeMasterProgress", JSON.stringify(progress));
+  scheduleCloudSave();
 }
 
 function chapterKey(subject, chapter) {
@@ -193,13 +359,18 @@ function getStatus(subject, chapter) {
 
 function showIntroduction() {
   document.getElementById("intro-page").classList.remove("hidden");
+  document.getElementById("auth-page").classList.add("hidden");
   document.getElementById("main-content").classList.add("hidden");
 }
 
 function startJEE() {
+  if (!currentStudent) {
+    showAuth();
+    return;
+  }
   document.getElementById("intro-page").classList.add("hidden");
+  document.getElementById("auth-page").classList.add("hidden");
   document.getElementById("main-content").classList.remove("hidden");
-
   updateProNavigation();
   showDashboard();
 }
@@ -893,6 +1064,10 @@ function initialiseJEE() {
   renderTimer();
 
   showIntroduction();
+  initialiseSupabase().catch(error => {
+    console.error("Supabase initialization failed:", error);
+    setAuthMessage("Could not connect to the account service. Please refresh and try again.", true);
+  });
 }
 
 if (document.readyState === "loading") {

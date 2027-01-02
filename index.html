@@ -10,6 +10,7 @@
   <meta name="description" content="JEE MASTER helps students track JEE preparation, monitor chapter progress and organise revision.">
 
   <link rel="stylesheet" href="./style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -118,6 +119,26 @@
   </div>
 
 
+  <!-- STUDENT AUTHENTICATION -->
+  <section id="auth-page" class="hidden auth-page">
+    <div class="auth-card">
+      <img src="./jee-master-logo.png.png" alt="JEE MASTER Logo" class="auth-logo">
+      <p class="eyebrow">JEE MASTER STUDENT ACCOUNT</p>
+      <h1 id="auth-title">Student Login</h1>
+      <p class="muted" id="auth-description">Log in to access your preparation progress.</p>
+      <form id="auth-form" class="auth-form">
+        <label for="auth-email">Email address</label>
+        <input id="auth-email" type="email" autocomplete="email" required placeholder="Enter your email">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+        <button class="primary-btn" id="auth-submit" type="submit">Log In</button>
+      </form>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      <button type="button" class="auth-switch" id="auth-switch" onclick="toggleAuthMode()">New student? Create an account</button>
+      <button type="button" class="auth-back" onclick="showIntroduction()">Back to home</button>
+    </div>
+  </section>
+
   <!-- MAIN DASHBOARD -->
   <div id="main-content" class="hidden">
 
@@ -134,9 +155,11 @@
 
       </div>
 
-      <button class="small-btn" onclick="showIntroduction()">
-        Home
-      </button>
+      <div class="account-actions">
+        <span id="signed-in-email" class="muted"></span>
+        <button class="small-btn" onclick="logoutStudent()">Log Out</button>
+        <button class="small-btn" onclick="showIntroduction()">Home</button>
+      </div>
 
     </header>
 

@@ -28,9 +28,7 @@
     </header>
 
     <section class="hero">
-
       <div class="hero-content">
-
         <p class="eyebrow">YOUR JEE PREPARATION COMPANION</p>
 
         <h1>
@@ -46,11 +44,9 @@
         <button class="primary-btn" onclick="startJEE()">
           Get Started
         </button>
-
       </div>
 
       <div class="hero-card">
-
         <img
           src="./jee-master-logo.png.png"
           alt="Brain and study plan"
@@ -59,9 +55,7 @@
 
         <h3>Your preparation. Your progress.</h3>
         <p>One chapter at a time.</p>
-
       </div>
-
     </section>
 
     <section class="intro-section">
@@ -83,11 +77,9 @@
     </section>
 
     <section class="intro-section">
-
       <h2>What You Can Do</h2>
 
       <div class="feature-grid">
-
         <div class="feature-card">
           <h3>Chapter Tracker</h3>
           <p>Track lectures, PYQs, DPPs, short notes and revision.</p>
@@ -107,7 +99,6 @@
           <h3>Study Overview</h3>
           <p>Know what is completed and what remains.</p>
         </div>
-
       </div>
     </section>
 
@@ -122,22 +113,115 @@
   <!-- STUDENT AUTHENTICATION -->
   <section id="auth-page" class="hidden auth-page">
     <div class="auth-card">
+
       <img src="./jee-master-logo.png.png" alt="JEE MASTER Logo" class="auth-logo">
+
       <p class="eyebrow">JEE MASTER STUDENT ACCOUNT</p>
+
       <h1 id="auth-title">Student Login</h1>
-      <p class="muted" id="auth-description">Log in to access your preparation progress.</p>
+
+      <p class="muted" id="auth-description">
+        Log in to access your preparation progress.
+      </p>
+
+      <!-- NORMAL LOGIN / SIGNUP FORM -->
       <form id="auth-form" class="auth-form">
+
         <label for="auth-email">Email address</label>
-        <input id="auth-email" type="email" autocomplete="email" required placeholder="Enter your email">
+
+        <input
+          id="auth-email"
+          type="email"
+          autocomplete="email"
+          required
+          placeholder="Enter your email"
+        >
+
         <label for="auth-password">Password</label>
-        <input id="auth-password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
-        <button class="primary-btn" id="auth-submit" type="submit">Log In</button>
+
+        <input
+          id="auth-password"
+          type="password"
+          autocomplete="current-password"
+          minlength="8"
+          required
+          placeholder="At least 8 characters"
+        >
+
+        <button class="primary-btn" id="auth-submit" type="submit">
+          Log In
+        </button>
+
       </form>
-      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
-      <button type="button" class="auth-switch" id="auth-switch" onclick="toggleAuthMode()">New student? Create an account</button>
-      <button type="button" class="auth-back" onclick="showIntroduction()">Back to home</button>
+
+      <!-- FORGOT PASSWORD BUTTON -->
+      <button
+        type="button"
+        class="auth-switch"
+        id="forgot-password"
+        onclick="sendPasswordReset()"
+      >
+        Forgot Password?
+      </button>
+
+      <!-- RESET PASSWORD FORM -->
+      <form id="reset-password-form" class="auth-form hidden">
+
+        <label for="new-password">New Password</label>
+
+        <input
+          id="new-password"
+          type="password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+          placeholder="Enter new password"
+        >
+
+        <label for="confirm-new-password">Confirm New Password</label>
+
+        <input
+          id="confirm-new-password"
+          type="password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+          placeholder="Confirm new password"
+        >
+
+        <button class="primary-btn" type="submit">
+          Update Password
+        </button>
+
+      </form>
+
+      <p
+        id="auth-message"
+        class="auth-message"
+        role="status"
+        aria-live="polite"
+      ></p>
+
+      <button
+        type="button"
+        class="auth-switch"
+        id="auth-switch"
+        onclick="toggleAuthMode()"
+      >
+        New student? Create an account
+      </button>
+
+      <button
+        type="button"
+        class="auth-back"
+        onclick="showIntroduction()"
+      >
+        Back to home
+      </button>
+
     </div>
   </section>
+
 
   <!-- MAIN DASHBOARD -->
   <div id="main-content" class="hidden">
@@ -145,14 +229,12 @@
     <header class="dashboard-header">
 
       <div>
-
         <div class="logo">
           <img src="./jee-master-logo.png.png" alt="JEE MASTER Logo">
           <span>JEE MASTER</span>
         </div>
 
         <p>Your preparation dashboard</p>
-
       </div>
 
       <div class="account-actions">
@@ -171,7 +253,6 @@
         Dashboard
       </button>
 
-      <!-- Hidden until Pro membership is activated -->
       <button
         id="pro-revision-nav"
         class="hidden"
@@ -193,7 +274,6 @@
       <section id="dashboard-home">
 
         <div class="welcome-panel">
-
           <p class="eyebrow">WELCOME TO YOUR DASHBOARD</p>
 
           <h1>Track your preparation.</h1>
@@ -201,25 +281,18 @@
           <p>
             Select a subject and update your chapter activities regularly.
           </p>
-
         </div>
 
         <section class="content-section">
-
           <h2>Choose Your Subject</h2>
-
           <div id="subject-container" class="subject-grid"></div>
-
         </section>
 
         <section class="content-section">
-
           <div id="chapter-area"></div>
-
         </section>
 
         <section class="content-section">
-
           <h2>Subject-wise Progress</h2>
 
           <p class="muted">
@@ -227,7 +300,6 @@
           </p>
 
           <div id="progress-charts" class="chart-grid"></div>
-
         </section>
 
       </section>
@@ -237,7 +309,6 @@
       <section id="revision-page" class="hidden">
 
         <div class="welcome-panel">
-
           <p class="eyebrow">JEE MASTER PRO</p>
 
           <h1>Revise with focus.</h1>
@@ -246,7 +317,6 @@
             Chapters with at least 80% weighted progress
             appear here.
           </p>
-
         </div>
 
         <div id="revision-list" class="panel"></div>

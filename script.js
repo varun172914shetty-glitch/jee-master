@@ -10,6 +10,7 @@ let currentStudent = null;
 let authMode = "login";
 let cloudSaveTimer = null;
 let cloudLoadComplete = false;
+let passwordRecoveryMode = false;
 
 function setAuthMessage(message, isError = false) {
   const el = document.getElementById("auth-message");
@@ -26,14 +27,140 @@ function showAuth() {
   setAuthMessage("");
 }
 
+function showPasswordResetForm() {
+  passwordRecoveryMode = true;
+
+  document.getElementById("intro-page").classList.add("hidden");
+  document.getElementById("main-content").classList.add("hidden");
+  document.getElementById("auth-page").classList.remove("hidden");
+
+  document.getElementById("auth-title").textContent = "Create a New Password";
+  document.getElementById("auth-description").textContent =
+    "Choose a new password for your JEE MASTER account.";
+
+  document.getElementById("auth-form").classList.add("hidden");
+  document.getElementById("forgot-password").classList.add("hidden");
+  document.getElementById("auth-switch").classList.add("hidden");
+  document.getElementById("reset-password-form").classList.remove("hidden");
+
+  setAuthMessage("Enter and confirm your new password.");
+}
+
+async function sendPasswordReset() {
+  if (!supabaseClient) {
+    setAuthMessage("Connection is not ready. Refresh the page and try again.", true);
+    return;
+  }
+
+  const email = document.getElementById("auth-email").value.trim();
+
+  if (!email) {
+    setAuthMessage("Enter your registered email address first.", true);
+    document.getElementById("auth-email").focus();
+    return;
+  }
+
+  const button = document.getElementById("forgot-password");
+  button.disabled = true;
+  setAuthMessage("Sending password recovery email...");
+
+  try {
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+
+    if (error) throw error;
+
+    setAuthMessage(
+      "If an account exists for this email, a password recovery link has been sent. Check your inbox and spam folder."
+    );
+  } catch (error) {
+    setAuthMessage(error.message || "Could not send the recovery email. Please try again.", true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function handlePasswordReset(event) {
+  event.preventDefault();
+
+  if (!supabaseClient) {
+    setAuthMessage("Connection is not ready. Refresh the page and try again.", true);
+    return;
+  }
+
+  const newPassword = document.getElementById("new-password").value;
+  const confirmPassword = document.getElementById("confirm-new-password").value;
+  const submit = document.querySelector("#reset-password-form button[type='submit']");
+
+  if (newPassword.length < 8) {
+    setAuthMessage("Your new password must contain at least 8 characters.", true);
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    setAuthMessage("The passwords do not match. Please check them.", true);
+    return;
+  }
+
+  submit.disabled = true;
+  submit.textContent = "Updating...";
+
+  try {
+    const { error } = await supabaseClient.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) throw error;
+
+    passwordRecoveryMode = false;
+    document.getElementById("reset-password-form").reset();
+    document.getElementById("reset-password-form").classList.add("hidden");
+    document.getElementById("auth-form").classList.remove("hidden");
+    document.getElementById("forgot-password").classList.remove("hidden");
+    document.getElementById("auth-switch").classList.remove("hidden");
+
+    authMode = "login";
+    document.getElementById("auth-title").textContent = "Student Login";
+    document.getElementById("auth-description").textContent =
+      "Your password has been updated. Log in with your new password.";
+    document.getElementById("auth-submit").textContent = "Log In";
+    document.getElementById("auth-switch").textContent =
+      "New student? Create an account";
+    document.getElementById("auth-password").value = "";
+    document.getElementById("new-password").value = "";
+    document.getElementById("confirm-new-password").value = "";
+
+    await supabaseClient.auth.signOut();
+    setAuthMessage("Password updated successfully. You can now log in with your new password.");
+  } catch (error) {
+    setAuthMessage(error.message || "Could not update your password. Request a new recovery link and try again.", true);
+  } finally {
+    submit.disabled = false;
+    submit.textContent = "Update Password";
+  }
+}
+
 function toggleAuthMode() {
   authMode = authMode === "login" ? "signup" : "login";
   const signup = authMode === "signup";
-  document.getElementById("auth-title").textContent = signup ? "Create Student Account" : "Student Login";
-  document.getElementById("auth-description").textContent = signup ? "Register with your email and create a password." : "Log in to access your preparation progress.";
-  document.getElementById("auth-submit").textContent = signup ? "Create Account" : "Log In";
-  document.getElementById("auth-switch").textContent = signup ? "Already registered? Log in" : "New student? Create an account";
-  document.getElementById("auth-password").autocomplete = signup ? "new-password" : "current-password";
+
+  document.getElementById("auth-title").textContent =
+    signup ? "Create Student Account" : "Student Login";
+  document.getElementById("auth-description").textContent =
+    signup
+      ? "Register with your email and create a password."
+      : "Log in to access your preparation progress.";
+  document.getElementById("auth-submit").textContent =
+    signup ? "Create Account" : "Log In";
+  document.getElementById("auth-switch").textContent =
+    signup ? "Already registered? Log in" : "New student? Create an account";
+  document.getElementById("auth-password").autocomplete =
+    signup ? "new-password" : "current-password";
+
+  document.getElementById("forgot-password").classList.toggle("hidden", signup);
+  document.getElementById("reset-password-form").classList.add("hidden");
+  document.getElementById("auth-form").classList.remove("hidden");
   setAuthMessage("");
 }
 
@@ -151,19 +278,33 @@ async function initialiseSupabase() {
     setAuthMessage("Supabase library did not load. Check your internet connection and refresh.", true);
     return;
   }
+
   supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
   document.getElementById("auth-form").addEventListener("submit", handleAuthSubmit);
-  const { data: { session }, error } = await supabaseClient.auth.getSession();
-  if (error) console.error(error);
-  if (session && session.user) {
-    await onStudentReady(session.user);
-  }
+  document.getElementById("reset-password-form").addEventListener("submit", handlePasswordReset);
+
+  // Listen before checking the session so a recovery link is not missed.
   supabaseClient.auth.onAuthStateChange((event, sessionData) => {
+    if (event === "PASSWORD_RECOVERY") {
+      showPasswordResetForm();
+    }
+
     if (event === "SIGNED_OUT") {
       currentStudent = null;
       cloudLoadComplete = false;
     }
   });
+
+  const { data: { session }, error } = await supabaseClient.auth.getSession();
+  if (error) console.error(error);
+
+  // Allow the recovery event from the email link to be handled first.
+  await new Promise(resolve => setTimeout(resolve, 0));
+
+  if (session && session.user && !passwordRecoveryMode) {
+    await onStudentReady(session.user);
+  }
 }
 
 
@@ -267,7 +408,7 @@ function loadProgress() {
     ) || {};
   } catch (error) {
     return {};
-  }
+       }
 }
 
 let progress = loadProgress();
@@ -676,8 +817,7 @@ function renderProgressCharts() {
   const container = document.getElementById("progress-charts");
 
   if (!container) return;
-
-  container.innerHTML = "";
+     container.innerHTML = "";
 
   Object.keys(subjects).forEach(subject => {
 
